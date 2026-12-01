@@ -59,8 +59,9 @@
         <p class="hero-lead">
           Искусственный интеллект захватывает Москву. Люди уходят в метро. Люди обречены или есть спасение?
         </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="read/index.html?part=1">Бесплатно читать часть 1</a>
+        <div class="hero-actions" id="hero-actions">
+          <a class="btn btn-primary" id="hero-read-cta" href="read/index.html?part=1">Бесплатно читать часть 1</a>
+          <a class="btn btn-ghost" id="hero-read-start" href="read/index.html?part=1&ch=0" hidden>С начала</a>
           <span class="btn btn-locked" aria-disabled="true">Часть 2 (скоро)</span>
         </div>
         <details class="hero-annotation">
@@ -103,7 +104,7 @@
               </div>
             </div>
             <div class="actions">
-              <a class="btn btn-primary" href="read/index.html?part=1">Читать онлайн</a>
+              <a class="btn btn-primary" id="book-read-cta" href="read/index.html?part=1">Читать онлайн</a>
               <a class="btn btn-ghost" href="books/part-1.html">О книге</a>
             </div>
           </div>
@@ -274,6 +275,7 @@
       <div>Печатники стучат машинками.</div>
     </div>
   </footer>
+  <script src="js/reading-progress.js"></script>
   <script src="js/main.js"></script>
   <script src="js/book-metrics.js"></script>
 <!-- Yandex.Metrika counter -->

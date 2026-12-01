@@ -31,7 +31,7 @@
         <a href="../world.html">Карта метро</a>
         <a href="../drones.html">Дроны</a>
       </p>
-      <p style="margin:0.8rem 0 0;display:flex;gap:0.5rem;flex-wrap:wrap">
+      <p class="reader-part-switch">
         <a class="btn btn-ghost" style="min-height:2.2rem;padding:0.35rem 0.7rem;font-size:0.85rem" href="?part=1">Часть 1</a>
         <span class="btn btn-locked" style="min-height:2.2rem;padding:0.35rem 0.7rem;font-size:0.85rem" aria-disabled="true">Часть 2 · скоро</span>
       </p>
@@ -40,7 +40,8 @@
     <div class="reader-main">
       <div class="reader-toolbar">
         <div class="reader-progress" aria-hidden="true"><span></span></div>
-        <div style="display:flex;gap:0.4rem">
+        <div class="reader-toolbar-actions">
+          <button class="btn btn-ghost" id="share-chapter" type="button" title="Поделиться главой" hidden>Поделиться</button>
           <button class="btn btn-ghost" id="font-down" type="button" title="Мельче" style="min-height:2.2rem;padding:0.35rem 0.7rem">A−</button>
           <button class="btn btn-ghost" id="font-up" type="button" title="Крупнее" style="min-height:2.2rem;padding:0.35rem 0.7rem">A+</button>
         </div>
@@ -71,6 +72,7 @@
 <script src="../js/metrika.js"></script>
 <noscript><div><img src="https://mc.yandex.ru/watch/114670066" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <!-- /Yandex.Metrika counter -->
-  <script src="../js/reader.js?v=6"></script>
+  <script src="../js/reading-progress.js"></script>
+  <script src="../js/reader.js?v=8"></script>
 </body>
 </html>

@@ -28,21 +28,44 @@
   const doneText = document.getElementById("chapter-done-text");
   const doneNext = document.getElementById("chapter-done-next");
   const doneClose = document.getElementById("chapter-done-close");
+  const shareBtn = document.getElementById("share-chapter");
+  const savedProgress =
+    typeof window.VLReading === "object" && window.VLReading.load
+      ? window.VLReading.load()
+      : null;
+  const hasExplicitChapter = params.has("ch");
 
   let book = null;
-  let index = Number(params.get("ch") || 0);
+  let index = hasExplicitChapter
+    ? Number(params.get("ch") || 0)
+    : Number(
+        savedProgress && Number.isFinite(savedProgress.chapter)
+          ? savedProgress.chapter
+          : 0
+      );
   let fontScale = Number(localStorage.getItem("reader-font") || 1);
   let endObserver = null;
   let celebrateArmed = false;
   let scrollHit50 = false;
   let scrollHit90 = false;
   let scrollRaf = 0;
+  let pendingScrollRatio = null;
+  let shareResetTimer = 0;
   const celebrated = new Set(
     JSON.parse(sessionStorage.getItem("vl-celebrated-ch") || "[]")
   );
 
+  if (
+    savedProgress &&
+    savedProgress.chapter === index &&
+    savedProgress.scrollRatio > 0.02
+  ) {
+    pendingScrollRatio = savedProgress.scrollRatio;
+  }
+
   const applyFont = () => {
-    articleEl.style.fontSize = `${1.1 * fontScale}rem`;
+    const base = window.matchMedia("(max-width: 860px)").matches ? 1.14 : 1.1;
+    articleEl.style.fontSize = `${base * fontScale}rem`;
     localStorage.setItem("reader-font", String(fontScale));
   };
 
@@ -310,12 +333,41 @@
     title: book?.chapters?.[index]?.title || "",
   });
 
+  const currentScrollRatio = () => {
+    const doc = document.documentElement;
+    const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+    if (maxScroll <= 0) return 0;
+    return Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  };
+
+  const persistProgress = (scrollRatio) => {
+    if (!book || typeof window.VLReading?.save !== "function") return;
+    window.VLReading.save({
+      part,
+      chapter: index,
+      title: book.chapters[index]?.title || "",
+      scrollRatio: scrollRatio != null ? scrollRatio : currentScrollRatio(),
+    });
+  };
+
+  const restoreScroll = () => {
+    if (pendingScrollRatio == null) return;
+    const ratio = pendingScrollRatio;
+    pendingScrollRatio = null;
+    const apply = () => {
+      const doc = document.documentElement;
+      const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: maxScroll * ratio, behavior: "auto" });
+    };
+    requestAnimationFrame(() => requestAnimationFrame(apply));
+  };
+
   const onScrollDepth = () => {
     scrollRaf = 0;
+    const ratio = currentScrollRatio();
+    persistProgress(ratio);
     if (!articleEl || celebrated.has(index)) return;
-    const doc = document.documentElement;
-    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-    const pct = (window.scrollY / maxScroll) * 100;
+    const pct = ratio * 100;
     if (!scrollHit50 && pct >= 50) {
       scrollHit50 = true;
       onceGoal(`vl-ym-scroll50-${part}-${index}`, "scroll_50", chapterParams());
@@ -341,6 +393,44 @@
     },
     { passive: true }
   );
+
+  const chapterShareUrl = () => {
+    const url = new URL(`${location.origin}${location.pathname}`);
+    url.searchParams.set("part", String(part));
+    url.searchParams.set("ch", String(index));
+    return url.toString();
+  };
+
+  const flashShareBtn = (text) => {
+    if (!shareBtn) return;
+    const prev = shareBtn.dataset.label || shareBtn.textContent;
+    shareBtn.dataset.label = prev;
+    shareBtn.textContent = text;
+    if (shareResetTimer) window.clearTimeout(shareResetTimer);
+    shareResetTimer = window.setTimeout(() => {
+      shareBtn.textContent = shareBtn.dataset.label || "Скинуть главу";
+    }, 1800);
+  };
+
+  const shareChapter = async () => {
+    if (typeof navigator.share !== "function") return;
+    const url = chapterShareUrl();
+    const title = book?.chapters?.[index]?.title || "Василиса и Левиафан";
+    const text = `${title} — Василиса и Левиафан`;
+    try {
+      await navigator.share({ title, text, url });
+      flashShareBtn("Отправлено");
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  };
+
+  const syncShareVisibility = () => {
+    if (!shareBtn) return;
+    const mobile = window.matchMedia("(max-width: 860px)").matches;
+    const canShare = typeof navigator.share === "function";
+    shareBtn.hidden = !(mobile && canShare);
+  };
 
   const showDone = () => {
     if (!doneRoot || !book || celebrated.has(index)) return;
@@ -440,8 +530,11 @@
     url.searchParams.set("part", String(part));
     url.searchParams.set("ch", String(index));
     history.replaceState(null, "", url);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (pendingScrollRatio == null) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     if (progressEl) progressEl.style.width = `${((index + 1) / book.chapters.length) * 100}%`;
+    persistProgress(pendingScrollRatio != null ? pendingScrollRatio : 0);
     const openKey = `vl-ym-ch-open-${part}-${index}`;
     if (!sessionStorage.getItem(openKey)) {
       sessionStorage.setItem(openKey, "1");
@@ -454,6 +547,7 @@
     watchScrollDepth();
     watchLocation();
     watchChapterEnd();
+    restoreScroll();
   };
 
   const buildNav = () => {
@@ -491,6 +585,17 @@
   fontUp.addEventListener("click", () => {
     fontScale = Math.min(1.4, fontScale + 0.08);
     applyFont();
+  });
+  if (shareBtn) {
+    syncShareVisibility();
+    window.matchMedia("(max-width: 860px)").addEventListener("change", syncShareVisibility);
+    shareBtn.addEventListener("click", () => {
+      shareChapter();
+    });
+  }
+
+  window.addEventListener("pagehide", () => {
+    persistProgress();
   });
 
   if (doneNext) {
