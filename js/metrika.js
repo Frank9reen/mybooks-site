@@ -21,7 +21,6 @@ ym(VL_METRIKA_ID, "init", {
   ssr: true,
   webvisor: true,
   clickmap: true,
-  ecommerce: "dataLayer",
   referrer: document.referrer,
   url: location.href,
   accurateTrackBounce: true,

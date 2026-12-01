@@ -1212,6 +1212,25 @@ a:hover {
   font-size: 0.85rem;
 }
 
+.reader-explore {
+  margin: 0.65rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.9rem;
+}
+
+.reader-explore a {
+  color: var(--fog-dim);
+  font-size: 0.82rem;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.reader-explore a:hover {
+  color: var(--amber);
+  border-bottom-color: rgba(230, 179, 90, 0.45);
+}
+
 .chapter-nav {
   margin-top: 1.2rem;
   display: grid;

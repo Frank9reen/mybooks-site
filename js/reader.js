@@ -34,6 +34,9 @@
   let fontScale = Number(localStorage.getItem("reader-font") || 1);
   let endObserver = null;
   let celebrateArmed = false;
+  let scrollHit50 = false;
+  let scrollHit90 = false;
+  let scrollRaf = 0;
   const celebrated = new Set(
     JSON.parse(sessionStorage.getItem("vl-celebrated-ch") || "[]")
   );
@@ -295,17 +298,68 @@
     }
   };
 
+  const onceGoal = (key, name, params) => {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    reachGoal(name, params);
+  };
+
+  const chapterParams = () => ({
+    part,
+    chapter: index,
+    title: book?.chapters?.[index]?.title || "",
+  });
+
+  const onScrollDepth = () => {
+    scrollRaf = 0;
+    if (!articleEl || celebrated.has(index)) return;
+    const doc = document.documentElement;
+    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const pct = (window.scrollY / maxScroll) * 100;
+    if (!scrollHit50 && pct >= 50) {
+      scrollHit50 = true;
+      onceGoal(`vl-ym-scroll50-${part}-${index}`, "scroll_50", chapterParams());
+    }
+    if (!scrollHit90 && pct >= 90) {
+      scrollHit90 = true;
+      onceGoal(`vl-ym-scroll90-${part}-${index}`, "scroll_90", chapterParams());
+    }
+  };
+
+  const watchScrollDepth = () => {
+    scrollHit50 = false;
+    scrollHit90 = false;
+    if (scrollRaf) cancelAnimationFrame(scrollRaf);
+    scrollRaf = 0;
+  };
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(onScrollDepth);
+    },
+    { passive: true }
+  );
+
   const showDone = () => {
     if (!doneRoot || !book || celebrated.has(index)) return;
     celebrated.add(index);
     saveCelebrated();
     const last = index >= book.chapters.length - 1;
     const chapter = book.chapters[index];
-    reachGoal("chapter_complete", {
+    const paramsDone = {
       part,
       chapter: index,
       title: chapter?.title || "",
-    });
+    };
+    reachGoal("chapter_complete", paramsDone);
+    if (index === 0) {
+      onceGoal("vl-ym-ch-complete-0", "chapter_complete_0", paramsDone);
+    }
+    if (index === 5) {
+      onceGoal("vl-ym-ch-complete-5", "chapter_complete_5", paramsDone);
+    }
     if (last && part === 1) {
       reachGoal("part1_complete", { part, chapters: book.chapters.length });
     }
@@ -397,6 +451,7 @@
         title: chapter.title || "",
       });
     }
+    watchScrollDepth();
     watchLocation();
     watchChapterEnd();
   };
@@ -421,6 +476,11 @@
     renderChapter();
   });
   nextBtn.addEventListener("click", () => {
+    onceGoal(
+      `vl-ym-next-${part}-${index}`,
+      "next_chapter_click",
+      chapterParams()
+    );
     index += 1;
     renderChapter();
   });
@@ -435,6 +495,11 @@
 
   if (doneNext) {
     doneNext.addEventListener("click", () => {
+      onceGoal(
+        `vl-ym-next-${part}-${index}`,
+        "next_chapter_click",
+        chapterParams()
+      );
       hideDone();
       if (!book || index >= book.chapters.length - 1) return;
       index += 1;
@@ -465,6 +530,12 @@
       if (!sessionStorage.getItem("vl-ym-reader-open")) {
         sessionStorage.setItem("vl-ym-reader-open", "1");
         reachGoal("reader_open", { part });
+      }
+      if (!sessionStorage.getItem("vl-ym-reader-3min-armed")) {
+        sessionStorage.setItem("vl-ym-reader-3min-armed", "1");
+        window.setTimeout(() => {
+          onceGoal("vl-ym-reader-3min", "reader_3min", { part });
+        }, 180000);
       }
       renderChapter();
     })
