@@ -429,6 +429,23 @@ a:hover {
   transform: translateY(-3px);
 }
 
+.book-panel-teaser {
+  position: relative;
+}
+
+.book-panel-teaser .book-soon {
+  color: var(--amber);
+  border-color: rgba(230, 179, 90, 0.35);
+}
+
+.book-teaser {
+  margin: 0.35rem 0 0 !important;
+  color: var(--fog-dim) !important;
+  font-size: 0.9rem !important;
+  line-height: 1.45;
+  max-width: 36ch;
+}
+
 .book-panel-locked {
   filter: grayscale(0.92) brightness(0.78);
   opacity: 0.78;
@@ -1489,6 +1506,14 @@ body.chapter-done-open {
   overflow: hidden;
 }
 
+.part2-lead {
+  color: var(--fog);
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
 @media (max-width: 860px) {
   .reader-shell {
     grid-template-columns: 1fr;
@@ -1512,7 +1537,10 @@ body.chapter-done-open {
     font-size: 0.8rem;
   }
 
-  .reader-explore,
+  .reader-explore {
+    display: flex;
+  }
+
   .reader-part-switch {
     display: none;
   }

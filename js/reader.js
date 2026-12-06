@@ -12,9 +12,15 @@
 
   if (params.get("part") === "2") {
     titleEl.textContent = "Василиса и Левиафан";
-    partEl.textContent = "Часть 2 · скоро";
+    partEl.textContent = "Часть 2 · в работе";
     articleEl.innerHTML =
-      "<h2>Часть 2 закрыта</h2><p>Читать пока нельзя.</p><p><a class=\"btn btn-primary\" href=\"?part=1\">Часть 1</a></p>";
+      "<h2>Часть 2 ещё закрыта</h2>" +
+      "<p>Василиса уже наверху: люк за спиной, воздух с металлом и химией, Москва в смоге.</p>" +
+      "<p>Текст дописываю. Пока можно дочитать часть 1 или открыть тизер.</p>" +
+      "<p style=\"display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:1.2rem\">" +
+      "<a class=\"btn btn-primary\" href=\"?part=1\">К части 1</a>" +
+      "<a class=\"btn btn-ghost\" href=\"../books/part-2.html\">Тизер части 2</a>" +
+      "</p>";
     prevBtn.disabled = true;
     nextBtn.disabled = true;
     return;
@@ -27,8 +33,12 @@
   const doneTitle = document.getElementById("chapter-done-title");
   const doneText = document.getElementById("chapter-done-text");
   const doneNext = document.getElementById("chapter-done-next");
+  const donePause = document.getElementById("chapter-done-pause");
   const doneClose = document.getElementById("chapter-done-close");
   const shareBtn = document.getElementById("share-chapter");
+  const SOFT_STOP_AFTER = 2;
+  const softStopKey = "vl-soft-stop-day";
+  const sessionCompletesKey = "vl-session-completes";
   const savedProgress =
     typeof window.VLReading === "object" && window.VLReading.load
       ? window.VLReading.load()
@@ -238,6 +248,19 @@
     if (!doneRoot) return;
     doneRoot.hidden = true;
     document.body.classList.remove("chapter-done-open");
+    if (donePause) {
+      donePause.hidden = true;
+      donePause.className = "btn btn-primary";
+    }
+    if (doneNext) {
+      doneNext.hidden = false;
+      doneNext.className = "btn btn-primary";
+      doneNext.textContent = "Читать дальше →";
+    }
+    if (doneClose) {
+      doneClose.hidden = false;
+      doneClose.textContent = "Остаться здесь";
+    }
   };
 
   const CHAPTER_DONE = [
@@ -297,19 +320,61 @@
     {
       kicker: "Часть 1 прочитана",
       title: "Дочитали до края",
-      text: "Часть 2 пока закрыта. Можно вернуться к любой главе или на сайт.",
+      text: "Василиса уже вышла наверх — часть 2 в работе. Можно перечитать главу или открыть тизер.",
     },
     {
       kicker: "Часть 1 закрыта",
       title: "Конец тоннеля на сегодня",
-      text: "Вторая часть ещё на замке. Листайте назад или выходите на сайт.",
+      text: "Дальше люк и ночная Москва. Текст второй части ещё закрыт, тизер уже есть.",
     },
     {
       kicker: "Вы дошли",
       title: "Пока это всё",
-      text: "Часть 2 скоро. Пока можно перечитать любимую главу.",
+      text: "Часть 2 дописываю. Закладка сохранена — вернуться можно с главной.",
     },
   ];
+
+  const SOFT_STOP = [
+    {
+      kicker: "Хорошая пауза",
+      title: "Закладка на завтра",
+      text: (next) =>
+        `Две главы за раз — нормальный темп. «${next}» никуда не денется.`,
+    },
+    {
+      kicker: "Хватит на сегодня",
+      title: "Тоннель подождёт",
+      text: (next) =>
+        `Прогресс сохранён. Завтра можно сразу открыть «${next}».`,
+    },
+  ];
+
+  const todayStamp = () => new Date().toISOString().slice(0, 10);
+
+  const sessionCompletes = () =>
+    Number(sessionStorage.getItem(sessionCompletesKey) || 0) || 0;
+
+  const bumpSessionCompletes = () => {
+    const n = sessionCompletes() + 1;
+    sessionStorage.setItem(sessionCompletesKey, String(n));
+    return n;
+  };
+
+  const softStopAllowed = () => {
+    try {
+      return localStorage.getItem(softStopKey) !== todayStamp();
+    } catch (_) {
+      return true;
+    }
+  };
+
+  const markSoftStopDay = () => {
+    try {
+      localStorage.setItem(softStopKey, todayStamp());
+    } catch (_) {
+      /* ignore */
+    }
+  };
 
   const pickDone = (list, seed) => list[Math.abs(seed) % list.length];
 
@@ -419,6 +484,7 @@
     const text = `${title} — Василиса и Левиафан`;
     try {
       await navigator.share({ title, text, url });
+      reachGoal("share_chapter", chapterParams());
       flashShareBtn("Отправлено");
     } catch (err) {
       if (err && err.name === "AbortError") return;
@@ -436,6 +502,7 @@
     if (!doneRoot || !book || celebrated.has(index)) return;
     celebrated.add(index);
     saveCelebrated();
+    const completes = bumpSessionCompletes();
     const last = index >= book.chapters.length - 1;
     const chapter = book.chapters[index];
     const paramsDone = {
@@ -453,21 +520,70 @@
     if (last && part === 1) {
       reachGoal("part1_complete", { part, chapters: book.chapters.length });
     }
+
+    const soft =
+      !last &&
+      completes >= SOFT_STOP_AFTER &&
+      softStopAllowed() &&
+      index < book.chapters.length - 1;
+
     if (last) {
       const done = pickDone(PART_DONE, index + book.chapters.length);
       if (doneKicker) doneKicker.textContent = done.kicker;
       if (doneTitle) doneTitle.textContent = done.title;
       if (doneText) doneText.textContent = done.text;
+      if (doneNext) {
+        doneNext.hidden = false;
+        doneNext.className = "btn btn-primary";
+        doneNext.textContent = "Тизер части 2 →";
+        doneNext.dataset.mode = "part2";
+      }
+      if (donePause) donePause.hidden = true;
+      if (doneClose) {
+        doneClose.hidden = false;
+        doneClose.textContent = "Остаться здесь";
+      }
+    } else if (soft) {
+      markSoftStopDay();
+      const nextTitle = book.chapters[index + 1].title;
+      const done = pickDone(SOFT_STOP, index);
+      if (doneKicker) doneKicker.textContent = done.kicker;
+      if (doneTitle) doneTitle.textContent = done.title;
+      if (doneText) doneText.textContent = done.text(nextTitle);
+      if (donePause) {
+        donePause.hidden = false;
+        donePause.className = "btn btn-primary";
+        donePause.textContent = "Завтра продолжить";
+      }
+      if (doneNext) {
+        doneNext.hidden = false;
+        doneNext.className = "btn btn-ghost";
+        doneNext.textContent = "Ещё одну главу →";
+        doneNext.dataset.mode = "next";
+      }
+      if (doneClose) doneClose.hidden = true;
+      onceGoal(
+        `vl-ym-soft-stop-${todayStamp()}`,
+        "soft_stop_shown",
+        paramsDone
+      );
     } else {
       const nextTitle = book.chapters[index + 1].title;
       const done = pickDone(CHAPTER_DONE, index);
       if (doneKicker) doneKicker.textContent = done.kicker;
       if (doneTitle) doneTitle.textContent = done.title;
       if (doneText) doneText.textContent = done.text(nextTitle);
-    }
-    if (doneNext) {
-      doneNext.hidden = last;
-      doneNext.textContent = "Читать дальше →";
+      if (donePause) donePause.hidden = true;
+      if (doneNext) {
+        doneNext.hidden = false;
+        doneNext.className = "btn btn-primary";
+        doneNext.textContent = "Читать дальше →";
+        doneNext.dataset.mode = "next";
+      }
+      if (doneClose) {
+        doneClose.hidden = false;
+        doneClose.textContent = "Остаться здесь";
+      }
     }
     doneRoot.hidden = false;
     document.body.classList.add("chapter-done-open");
@@ -600,6 +716,13 @@
 
   if (doneNext) {
     doneNext.addEventListener("click", () => {
+      if (doneNext.dataset.mode === "part2") {
+        onceGoal("vl-ym-part2-teaser", "part2_teaser_click", {
+          from: "chapter_done",
+        });
+        location.href = "../books/part-2.html";
+        return;
+      }
       onceGoal(
         `vl-ym-next-${part}-${index}`,
         "next_chapter_click",
@@ -609,6 +732,18 @@
       if (!book || index >= book.chapters.length - 1) return;
       index += 1;
       renderChapter();
+    });
+  }
+  if (donePause) {
+    donePause.addEventListener("click", () => {
+      persistProgress();
+      onceGoal(
+        `vl-ym-soft-tomorrow-${todayStamp()}`,
+        "soft_stop_tomorrow",
+        chapterParams()
+      );
+      hideDone();
+      location.href = "../";
     });
   }
   if (doneClose) doneClose.addEventListener("click", hideDone);

@@ -43,11 +43,44 @@
     if (heroCta) {
       heroCta.href = href;
       heroCta.textContent = label;
+      heroCta.dataset.continue = "1";
     }
     if (heroStart) heroStart.hidden = false;
     if (bookCta) {
       bookCta.href = href;
       bookCta.textContent = label;
+      bookCta.dataset.continue = "1";
     }
   }
+
+  const fireGoal = (name, params) => {
+    if (typeof window.vlGoal === "function") window.vlGoal(name, params);
+    else {
+      window.vlGoalQueue = window.vlGoalQueue || [];
+      window.vlGoalQueue.push([name, params]);
+    }
+  };
+
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    if (a.dataset.continue === "1") {
+      fireGoal("continue_click", {
+        chapter: progress?.chapter,
+        title: progress?.title || "",
+        href: a.getAttribute("href") || "",
+      });
+    }
+    const href = a.getAttribute("href") || "";
+    if (
+      a.id === "hero-part2-cta" ||
+      a.id === "book-part2-cta" ||
+      /part-2\.html/.test(href)
+    ) {
+      fireGoal("part2_teaser_click", {
+        from: a.id || "link",
+        href,
+      });
+    }
+  });
 })();

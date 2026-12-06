@@ -17,26 +17,47 @@
 
 var VL_METRIKA_ID = 114670066;
 
-ym(VL_METRIKA_ID, "init", {
-  ssr: true,
-  webvisor: true,
-  clickmap: true,
-  referrer: document.referrer,
-  url: location.href,
-  accurateTrackBounce: true,
-  trackLinks: true,
-});
+(function initMetrika() {
+  var params = {};
+  try {
+    if (window.vlUtm && typeof window.vlUtm === "object") {
+      Object.keys(window.vlUtm).forEach(function (k) {
+        params[k] = window.vlUtm[k];
+      });
+    }
+  } catch (e) {
+    /* ignore */
+  }
+
+  var initOpts = {
+    ssr: true,
+    webvisor: true,
+    clickmap: true,
+    referrer: document.referrer,
+    url: location.href,
+    accurateTrackBounce: true,
+    trackLinks: true,
+  };
+  if (Object.keys(params).length) initOpts.params = params;
+
+  ym(VL_METRIKA_ID, "init", initOpts);
+})();
 
 window.vlGoalQueue = window.vlGoalQueue || [];
 
 window.vlGoal = function (name, params) {
   if (!name) return;
+  var merged =
+    typeof window.vlWithUtm === "function"
+      ? window.vlWithUtm(params || {})
+      : params || null;
   try {
     if (typeof ym === "function") {
-      if (params) ym(VL_METRIKA_ID, "reachGoal", name, params);
+      if (merged && Object.keys(merged).length)
+        ym(VL_METRIKA_ID, "reachGoal", name, merged);
       else ym(VL_METRIKA_ID, "reachGoal", name);
     } else {
-      window.vlGoalQueue.push([name, params]);
+      window.vlGoalQueue.push([name, merged]);
     }
   } catch (err) {
     /* ignore */
@@ -50,7 +71,8 @@ window.vlGoal = function (name, params) {
   q.forEach(function (item) {
     var name = item[0];
     var params = item[1];
-    if (params) ym(VL_METRIKA_ID, "reachGoal", name, params);
+    if (params && Object.keys(params).length)
+      ym(VL_METRIKA_ID, "reachGoal", name, params);
     else ym(VL_METRIKA_ID, "reachGoal", name);
   });
 })();

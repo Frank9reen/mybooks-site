@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="yandex-verification" content="986527cd2e51179a" />
   <title>Часть 2 — Василиса и Левиафан</title>
-  <meta name="description" content="Часть 2 романа «Василиса и Левиафан»: Архив, Сфинксы и сердце Левиафана." />
+  <meta name="description" content="Тизер части 2 романа «Василиса и Левиафан»: Василиса выходит на поверхность, Архив, Сфинксы, сердце Левиафана." />
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/generated/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/generated/favicon-16.png" />
@@ -17,7 +17,7 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="../index.html">
+    <a class="brand" href="../">
       <img src="../assets/generated/brand-mark.jpg" alt="" width="42" height="42" />
       <span class="brand-text">
         <strong><span class="brand-line">Роман-антиутопия про место</span> <span class="brand-line">человека в мире ИИ</span></strong>
@@ -25,7 +25,7 @@
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Меню</button>
     <nav class="nav" id="site-nav">
-      <a href="../index.html">Главная</a>
+      <a href="../">Главная</a>
       <a href="../world.html">Мир метро</a>
       <a href="../drones.html">Дроны</a>
       <a href="../about.html">Об авторе</a>
@@ -39,16 +39,16 @@
         <img src="../assets/generated/atmosphere-spb.jpg" alt="" />
       </div>
       <div class="inner">
-        <p class="hero-kicker" style="opacity:1;animation:none">Часть вторая</p>
+        <p class="hero-kicker" style="opacity:1;animation:none">Часть вторая · в работе</p>
         <h1>Василиса и Левиафан. Часть 2</h1>
-        <p>Текст пока закрыт.</p>
+        <p>Текст ещё закрыт. Ниже — отрывок и оглавление.</p>
       </div>
     </section>
 
     <section class="section">
       <div class="book-detail reveal">
         <div class="cover-frame cover-frame-locked">
-          <div class="book-soon">Скоро</div>
+          <div class="book-soon">В работе</div>
           <div class="book-3d">
             <span class="book-3d-spine" aria-hidden="true"></span>
             <span class="book-3d-pages" aria-hidden="true"></span>
@@ -58,16 +58,20 @@
           </div>
         </div>
         <div>
-          <p style="color:var(--fog);margin-top:0">
-            Продолжение выйдет позже. Оглавление уже есть, читать пока нельзя.
+          <p class="part2-lead">
+            Створка запасного люка бесшумно закрылась за спиной. Василиса шагнула в пепельную мглу ночной Москвы.
+            Воздух обжёг лёгкие — сырой, с привкусом меди и едкой химии. Каждый выдох становился белым облаком и таял в темноте.
+          </p>
+          <p style="color:var(--fog-dim);margin:0.85rem 0 0;font-size:0.95rem">
+            Дальше по плану: Архив, Сфинксы, часовня, сердце Левиафана. Читать главу целиком пока нельзя — дописываю.
           </p>
           <div class="hero-actions" style="opacity:1;animation:none;margin-top:1.2rem">
-            <span class="btn btn-locked" aria-disabled="true">Чтение недоступно · скоро</span>
-            <a class="btn btn-ghost" href="part-1.html">← Часть 1</a>
+            <a class="btn btn-primary" href="../read/index.html?part=1">Читать часть 1</a>
+            <a class="btn btn-ghost" href="part-1.html">← О части 1</a>
           </div>
 
           <h2 style="font-family:var(--font-display);font-size:1.35rem;margin:2rem 0 0.5rem">Оглавление</h2>
-          <p style="color:var(--fog-dim);margin:0.5rem 0 0">Пока без текста.</p>
+          <p style="color:var(--fog-dim);margin:0.5rem 0 0">Каркас готов, страницы ещё закрыты.</p>
           <ol class="toc toc-locked">
             <li><span>ГЛАВА 1. Чёрная вода</span></li>
             <li><span>ГЛАВА 2. Северный ветер</span></li>
@@ -91,10 +95,23 @@
       <a href="../world.html">Мир дилогии →</a>
     </div>
   </footer>
+  <script src="../js/utm.js"></script>
   <script src="../js/main.js"></script>
 <!-- Yandex.Metrika counter -->
 <script src="../js/metrika.js" defer></script>
 <noscript><div><img src="https://mc.yandex.ru/watch/114670066" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <!-- /Yandex.Metrika counter -->
+  <script>
+    (function () {
+      if (sessionStorage.getItem("vl-ym-part2-view")) return;
+      sessionStorage.setItem("vl-ym-part2-view", "1");
+      var payload = ["part2_teaser_view", { from: "part2_page" }];
+      if (typeof window.vlGoal === "function") window.vlGoal(payload[0], payload[1]);
+      else {
+        window.vlGoalQueue = window.vlGoalQueue || [];
+        window.vlGoalQueue.push(payload);
+      }
+    })();
+  </script>
 </body>
 </html>
