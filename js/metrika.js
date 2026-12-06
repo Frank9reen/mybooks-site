@@ -76,3 +76,16 @@ window.vlGoal = function (name, params) {
     else ym(VL_METRIKA_ID, "reachGoal", name);
   });
 })();
+
+document.addEventListener("click", function (e) {
+  var a = e.target.closest("a[data-vl-goal]");
+  if (!a) return;
+  var name = a.getAttribute("data-vl-goal");
+  if (!name) return;
+  var params = { href: a.getAttribute("href") || "", from: a.id || "link" };
+  if (typeof window.vlGoal === "function") window.vlGoal(name, params);
+  else {
+    window.vlGoalQueue = window.vlGoalQueue || [];
+    window.vlGoalQueue.push([name, params]);
+  }
+});

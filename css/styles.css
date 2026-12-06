@@ -871,6 +871,22 @@ a:hover {
   font-size: 1rem;
 }
 
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.15rem;
+  align-items: center;
+}
+
+.footer-links a {
+  color: var(--fog);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--amber);
+}
+
 .page-hero {
   position: relative;
   padding: 5.5rem 0 3rem;
